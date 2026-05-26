@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="移动端车贷计算器，支持等额本息、等额本金、首付比例、贷款年限和还款明细测算。"
+    />
+    <title>车贷计算器</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero" aria-labelledby="pageTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">30 秒算月供</p>
+          <h1 id="pageTitle">车贷计算器</h1>
+          <p>轻松购车无压力，月供、利息、总还款一次看清。</p>
+        </div>
+        <img class="hero-car" src="./assets/hero-car.png" alt="蓝白色轿车插画" />
+        <div class="trust-row" aria-label="服务特点">
+          <span><i class="icon-shield" aria-hidden="true"></i>利率透明</span>
+          <span><i class="icon-flash" aria-hidden="true"></i>快速计算</span>
+          <span><i class="icon-lock" aria-hidden="true"></i>数据安全</span>
+        </div>
+      </section>
+
+      <form class="loan-card" id="loanForm" autocomplete="off">
+        <div class="section-title">
+          <h2><span class="title-bar" aria-hidden="true"></span>贷款信息</h2>
+          <button class="link-button" id="resetButton" type="button">
+            <span aria-hidden="true">↻</span>
+            重置
+          </button>
+        </div>
+
+        <label class="input-card">
+          <span class="field-icon car-icon" aria-hidden="true"></span>
+          <span class="field-main">
+            <span class="field-label">裸车价格</span>
+            <span class="field-helper">车辆成交价，不含购置税和保险</span>
+          </span>
+          <span class="number-wrap">
+            <input
+              id="carPrice"
+              name="carPrice"
+              type="number"
+              min="0"
+              step="1000"
+              value="150000"
+              inputmode="decimal"
+              required
+            />
+            <span>元</span>
+          </span>
+        </label>
+
+        <fieldset class="input-card choice-card">
+          <legend>
+            <span class="field-icon pie-icon" aria-hidden="true"></span>
+            <span>
+              <span class="field-label">首付比例</span>
+              <span class="field-helper" id="downPaymentHint">建议首付30%更轻松</span>
+            </span>
+          </legend>
+          <div class="pill-row" role="radiogroup" aria-label="首付比例">
+            <label><input type="radio" name="downPaymentRatio" value="0" /><span>0%</span></label>
+            <label><input type="radio" name="downPaymentRatio" value="10" /><span>10%</span></label>
+            <label><input type="radio" name="downPaymentRatio" value="20" /><span>20%</span></label>
+            <label><input type="radio" name="downPaymentRatio" value="30" checked /><span>30%</span></label>
+            <label><input type="radio" name="downPaymentRatio" value="50" /><span>50%</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="input-card choice-card">
+          <legend>
+            <span class="field-icon calendar-icon" aria-hidden="true"></span>
+            <span>
+              <span class="field-label">贷款年限</span>
+              <span class="field-helper">年限越长，月供越低，总利息越高</span>
+            </span>
+          </legend>
+          <div class="pill-row" role="radiogroup" aria-label="贷款年限">
+            <label><input type="radio" name="loanYears" value="1" /><span>1年</span></label>
+            <label><input type="radio" name="loanYears" value="2" /><span>2年</span></label>
+            <label><input type="radio" name="loanYears" value="3" checked /><span>3年</span></label>
+            <label><input type="radio" name="loanYears" value="4" /><span>4年</span></label>
+            <label><input type="radio" name="loanYears" value="5" /><span>5年</span></label>
+          </div>
+        </fieldset>
+
+        <label class="input-card">
+          <span class="field-icon rate-icon" aria-hidden="true"></span>
+          <span class="field-main">
+            <span class="field-label">年利率</span>
+            <span class="field-helper">当前按商业车贷参考利率估算</span>
+          </span>
+          <span class="number-wrap rate-wrap">
+            <input
+              id="annualRate"
+              name="annualRate"
+              type="number"
+              min="0"
+              step="0.01"
+              value="4.35"
+              inputmode="decimal"
+              required
+            />
+            <span>%</span>
+          </span>
+        </label>
+
+        <fieldset class="input-card repay-card">
+          <legend>
+            <span class="field-icon bank-icon" aria-hidden="true"></span>
+            <span class="field-label">还款方式</span>
+          </legend>
+          <div class="repay-toggle" role="radiogroup" aria-label="还款方式">
+            <label>
+              <input type="radio" name="repaymentType" value="equal_installment" checked />
+              <span>
+                <strong>等额本息</strong>
+                <small>每月还款金额相同</small>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="repaymentType" value="equal_principal" />
+              <span>
+                <strong>等额本金</strong>
+                <small>每月还款递减</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <p class="form-message" id="formMessage" role="status" aria-live="polite"></p>
+        <button class="inline-calc-button" type="submit">立即计算月供</button>
+      </form>
+
+      <section class="result-card" aria-labelledby="resultTitle">
+        <div class="section-title">
+          <h2 id="resultTitle">计算结果</h2>
+          <button class="icon-link-button" id="copyButton" type="button" title="复制结果">
+            <span aria-hidden="true">◎</span>
+            <span class="sr-only">复制结果</span>
+          </button>
+        </div>
+
+        <div class="monthly-focus">
+          <span class="line-label">每月月供(元)</span>
+          <strong><span class="currency">¥</span><span id="monthlyPayment">0.00</span></strong>
+          <p>
+            贷款总额 <span id="loanAmount">0.00</span> 元
+            <span class="divider">|</span>
+            贷款 <span id="loanMonths">0期</span>
+          </p>
+        </div>
+
+        <div class="stat-grid">
+          <article>
+            <span class="stat-icon loan-stat" aria-hidden="true">¥</span>
+            <span>贷款总额(元)</span>
+            <strong id="loanAmountStat">0.00</strong>
+          </article>
+          <article>
+            <span class="stat-icon interest-stat" aria-hidden="true">◼</span>
+            <span>支付利息(元)</span>
+            <strong id="totalInterest">0.00</strong>
+          </article>
+          <article>
+            <span class="stat-icon total-stat" aria-hidden="true">¥</span>
+            <span>还款总额(元)</span>
+            <strong id="totalPayment">0.00</strong>
+          </article>
+          <article>
+            <span class="stat-icon down-stat" aria-hidden="true">◔</span>
+            <span>首付金额(元)</span>
+            <strong id="downPayment">0.00</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="insight-card" aria-label="购车建议">
+        <div>
+          <span class="bank-badge" aria-hidden="true">🏦</span>
+          <strong id="adviceTitle">建议首付30%更轻松</strong>
+          <p id="adviceText">适当提高首付可以明显降低月供，让后续现金流更从容。</p>
+        </div>
+        <div class="trend-bars" aria-label="贷款趋势">
+          <span style="height: 34%"></span>
+          <span style="height: 52%"></span>
+          <span style="height: 78%"></span>
+          <span style="height: 45%"></span>
+        </div>
+      </section>
+
+      <section class="schedule-card" aria-labelledby="scheduleTitle">
+        <div class="section-title schedule-title-row">
+          <h2 id="scheduleTitle">还款明细 <span id="repaymentName">等额本息</span></h2>
+          <button class="link-button" id="toggleScheduleButton" type="button">查看全部 ›</button>
+        </div>
+        <div class="timeline-list" id="scheduleList"></div>
+        <div class="schedule-actions">
+          <button class="ghost-button" id="exportButton" type="button">导出CSV</button>
+          <button class="ghost-button" id="printButton" type="button">打印结果</button>
+        </div>
+        <a class="download-link" id="downloadLink" href="#" download="车贷还款明细.csv">下载已生成的CSV文件</a>
+      </section>
+    </main>
+
+    <nav class="bottom-tab" aria-label="底部导航">
+      <a class="active" href="./index.html"><span aria-hidden="true">⌂</span>计算</a>
+      <a href="./guide.html"><span aria-hidden="true">🚘</span>购车攻略</a>
+      <a href="./rates.html"><span aria-hidden="true">▣</span>利率参考</a>
+      <a href="./profile.html"><span aria-hidden="true">♙</span>我的</a>
+    </nav>
+
+    <button class="fixed-cta" id="fixedCta" type="button">立即计算月供 <span aria-hidden="true">▣</span></button>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
